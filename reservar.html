@@ -817,7 +817,7 @@
     .pric-club-location{flex:1;min-width:0;font-size:13px;overflow-wrap:anywhere}
     .pric-club-contact a:focus-visible{outline:2px solid #07152b;outline-offset:3px}
   </style>
-<link rel="stylesheet" href="pric-design.css?v=20261006-publicacion"><script src="media-client.js"></script><script src="custom-modalities.js?v=20261126-publicacion"></script><script src="court-tariffs.js?v=20261121-luces"></script><script src="reservation-schedule.js?v=20261121-tarifas"></script><script src="number-entry.js?v=20261027"></script><style>#reservation-loading{position:fixed;inset:0;z-index:2147480000;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#07152b;font:16px 'Segoe UI',sans-serif}#reservation-loading[hidden]{display:none!important}#reservation-loading img{width:min(280px,70vw);height:auto;clip-path:inset(calc(100% - var(--reserve-progress,5%)) 0 0);transition:clip-path .5s ease}#reservation-loading p{margin:0;color:#52627a}@media(prefers-reduced-motion:reduce){#reservation-loading img{clip-path:none;transition:none}}</style></head>
+<link rel="stylesheet" href="pric-design.css?v=20261006-publicacion"><script src="media-client.js"></script><script src="custom-modalities.js?v=20261126-publicacion"></script><script src="court-tariffs.js?v=20261213-final"></script><script src="reservation-schedule.js?v=20261121-tarifas"></script><script src="number-entry.js?v=20261027"></script><style>#reservation-loading{position:fixed;inset:0;z-index:2147480000;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#07152b;font:16px 'Segoe UI',sans-serif}#reservation-loading[hidden]{display:none!important}#reservation-loading img{width:min(280px,70vw);height:auto;clip-path:inset(calc(100% - var(--reserve-progress,5%)) 0 0);transition:clip-path .5s ease}#reservation-loading p{margin:0;color:#52627a}@media(prefers-reduced-motion:reduce){#reservation-loading img{clip-path:none;transition:none}}</style></head>
 <body><div id="reservation-loading" role="status" aria-label="Cargando reservas"><img src="pwa/icon-512.png" alt="PRIC"><p>Cargando</p></div><script src="reservation-loading.js?v=20261102" ></script>
   <div id="mensaje-error">
     <strong>Error:</strong> No se especificó el club en la URL o el club no existe.<br />
@@ -989,7 +989,7 @@
     const urlParams = new URLSearchParams(window.location.search);
     const clubId = urlParams.get('club') || '';
     const mpResultado = String(urlParams.get('mp') || '').toLowerCase();
-    const reservaIdRetorno = urlParams.get('reservaId') || '';
+    const reservaIdRetorno = urlParams.get('reservaId') || '';const receiptFromFragment=new URLSearchParams(location.hash.slice(1)).get('receipt')||'';const receiptReturnToken=/^[a-f0-9]{64}$/.test(receiptFromFragment)?receiptFromFragment:'';if(receiptFromFragment){history.replaceState(history.state,'',location.pathname+location.search);}
 
     function relojArgentina(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Argentina/Cordoba',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());const g=t=>parts.find(x=>x.type===t)?.value||'';return {fecha:g('year')+'-'+g('month')+'-'+g('day'),minutos:Number(g('hour'))*60+Number(g('minute'))};}
     function fechasDesdeHoy(max){const day=relojArgentina().fecha;return Array.from({length:max+1},(_,i)=>new Date(Date.parse(day+'T12:00:00Z')+i*86400000).toISOString().slice(0,10));}
@@ -1355,7 +1355,7 @@
 
     function redondearMilesAbajo(valor) {
       const n = Math.max(0, toNum(valor, 0));
-      return Math.floor(n / 1000) * 1000;
+      return Math.floor((Math.round(n * 100) / 100) / 1000) * 1000;
     }
 
     function calcularPrecioPorIluminacion(modalidad, horaInicio, duracion) {
@@ -1830,7 +1830,7 @@
             throw new Error(createData.error||'No se pudo crear la reserva.');
           }
         }
-        if (createData.receiptToken) sessionStorage.setItem(`pric-receipt:${clubId}:${createData.reservaId}`,createData.receiptToken);
+        try{if(createData.receiptToken)sessionStorage.setItem(`pric-receipt:${clubId}:${createData.reservaId}`,createData.receiptToken);}catch{}
         if(solicitud.idempotencyKey!==reservaEnProcesoIdempotencyKey){mostrarAvisoReserva(createData.requierePago?'Cerraste la confirmación. No se inició el pago; las canchas se liberarán al vencer la retención.':'La reserva que enviaste quedó confirmada para '+solicitud.fecha+' a las '+solicitud.hora+'. Contactá al club si querés cancelarla.');return;}
         reservaEnProcesoCreada=createData;
         if (createData.requierePago) {
@@ -1922,7 +1922,7 @@
 
       if (!clubId || !reservaIdRetorno) return;
 
-      let token='';try {token=sessionStorage.getItem(`pric-receipt:${clubId}:${reservaIdRetorno}`)||'';} catch {}
+      let token=receiptReturnToken;try {token=token||sessionStorage.getItem(`pric-receipt:${clubId}:${reservaIdRetorno}`)||'';} catch {}
       if(!token){pintarResultadoPago('pending','Verificá con el club','No podemos consultar esta reserva desde este dispositivo. Si pagaste, contactá al club antes de volver a pagar.');return;}
       let intentos=0;
       const consultar=async()=>{

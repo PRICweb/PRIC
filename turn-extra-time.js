@@ -29,7 +29,7 @@
   if(!Number.isInteger(lightMinute)||lightMinute<0||lightMinute>=1440)throw Error('Horario de luces inválido.');
   if(!Number.isFinite(prices.sinLuz)||prices.sinLuz<0||!Number.isFinite(prices.conLuz)||prices.conLuz<0)throw Error('Tarifas de cancha inválidas.');
   const lit=intervals(start,minutes).reduce((sum,x)=>sum+Math.max(0,x.start+x.minutes-Math.max(x.start,lightMinute)),0);
-  return Math.floor((prices.sinLuz*(minutes-lit)/minutes+prices.conLuz*lit/minutes)/1000)*1000;
+  return Math.floor((Math.round((prices.sinLuz*(minutes-lit)/minutes+prices.conLuz*lit/minutes)*100)/100)/1000)*1000;
  }
  return {options,entries,total,intervals,regularPrice};
 });

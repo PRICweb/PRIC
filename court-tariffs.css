@@ -5,3 +5,5 @@
 .pric-tariff-preview{margin-bottom:18px}.pric-tariff-preview>button{display:block;margin-left:auto}.pric-tariff-preview-body{margin-top:20px}.pric-tariff-preview-body h4{margin:22px 0 16px}.pric-tariff-preview-body .input-form{background:#f6f7f9}
 
 .pric-tariff-title-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}.pric-tariff-title-row>span{font-weight:600}.pric-tariff-title-row>button{width:auto;margin:0;white-space:normal;text-align:right}.pric-tariff-preview{margin:0}.export-selection-table{margin:24px 0}.pric-export-dialog{max-height:90dvh;overflow:auto}.pric-export-dialog #export-selection-load{width:auto;margin:16px 0}.pric-export-dialog td{overflow-wrap:anywhere}@media(max-width:500px){.pric-tariff-title-row{gap:8px}.pric-tariff-title-row>button{font-size:.78rem;max-width:60%}}
+
+.pric-extra-rate{margin:22px 0;max-width:560px}.pric-extra-rate small{line-height:1.5}
