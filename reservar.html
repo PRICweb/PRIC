@@ -816,6 +816,14 @@
     .pric-club-contact svg{width:23px;height:23px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
     .pric-club-location{flex:1;min-width:0;font-size:13px;overflow-wrap:anywhere}
     .pric-club-contact a:focus-visible{outline:2px solid #07152b;outline-offset:3px}
+    .reservation-sponsors{margin-top:26px;padding-top:18px;border-top:1px solid #d5dce6}
+    .reservation-sponsors[hidden]{display:none}
+    .reservation-sponsors h3{margin:0 0 12px;font-size:.85rem;font-weight:500;color:var(--muted)}
+    .reservation-sponsors-list{display:flex;flex-wrap:wrap;gap:16px;align-items:stretch}
+    .reservation-sponsor{flex:1 1 96px;min-width:0;height:80px;display:flex;align-items:center;justify-content:center;padding:6px;text-decoration:none}
+    .reservation-sponsor img{display:block;width:100%;height:100%;object-fit:contain}
+    .reservation-sponsor:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+    @media(max-width:480px){.reservation-sponsors-list{gap:12px}.reservation-sponsor{height:64px}}
   </style>
 <link rel="stylesheet" href="pric-design.css?v=20261006-publicacion"><script src="media-client.js"></script><script src="custom-modalities.js?v=20261126-publicacion"></script><script src="court-tariffs.js?v=20261213-final"></script><script src="reservation-schedule.js?v=20261121-tarifas"></script><script src="number-entry.js?v=20261027"></script><style>#reservation-loading{position:fixed;inset:0;z-index:2147480000;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#07152b;font:16px 'Segoe UI',sans-serif}#reservation-loading[hidden]{display:none!important}#reservation-loading img{width:min(280px,70vw);height:auto;clip-path:inset(calc(100% - var(--reserve-progress,5%)) 0 0);transition:clip-path .5s ease}#reservation-loading p{margin:0;color:#52627a}@media(prefers-reduced-motion:reduce){#reservation-loading img{clip-path:none;transition:none}}</style></head>
 <body><div id="reservation-loading" role="status" aria-label="Cargando reservas"><img src="pwa/icon-512.png" alt="PRIC"><p>Cargando</p></div><script src="reservation-loading.js?v=20261102" ></script>
@@ -858,6 +866,11 @@
       </section>
     </div>
   </div>
+
+  <section id="reservation-sponsors" class="reservation-sponsors vista-jugador" aria-label="Patrocinadores" hidden>
+    <h3>Patrocinadores</h3>
+    <div class="reservation-sponsors-list"></div>
+  </section>
 
   <div id="modal-reserva-jugador" class="modal-overlay">
     <div class="modal-content">
@@ -921,12 +934,14 @@
     </div>
   </div>
 
+  <script src="./reservation-sponsors.js?v=20261215"></script>
   <script src="./payment-status.js?v=20261101-confirmacion-cancha"></script>
   <script src="./modal-ui.js?v=20261006-reservationback"></script>
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
     import {
       getFirestore,
+      getDoc,
       collection,
       doc,
       onSnapshot,
@@ -1944,6 +1959,15 @@
     window.addEventListener('pointerdown',e=>{if(e.target.closest?.('#pantalla-jugador'))gestoReservaActivo=true;},{capture:true,passive:true});
     const terminarGesto=()=>{gestoReservaActivo=false;const resolve=terminarGestoReserva;terminarGestoReserva=null;if(resolve)setTimeout(()=>{if(gestoReservaActivo)terminarGestoReserva=resolve;else resolve();},350);};
     window.addEventListener('pointerup',terminarGesto,{capture:true,passive:true});window.addEventListener('pointercancel',terminarGesto,{capture:true,passive:true});window.addEventListener('blur',terminarGesto);
+    let patrocinadoresCargados=false;
+    async function cargarPatrocinadoresReserva(){
+      if(patrocinadoresCargados)return;
+      patrocinadoresCargados=true;
+      try{
+        const snapshot=await getDoc(doc(db,'configuracion','inicio'));
+        window.PricReservationSponsors.render(document.getElementById('reservation-sponsors'),snapshot.data()?.patrocinadores||[]);
+      }catch(error){patrocinadoresCargados=false;console.warn('No se pudieron cargar los patrocinadores:',error);}
+    }
     function iniciarAppCliente(){
       const actualizar=async()=>{
         if(actualizandoDisponibilidad)return;actualizandoDisponibilidad=true;
@@ -1953,6 +1977,7 @@
           const response=await fetchBackendPublico(BACKEND_URL+'/public/disponibilidad?'+query),data=await response.json().catch(()=>({}));
           if(!response.ok||!data.ok||!data.club||!Array.isArray(data.reservas))throw Error(data.error||'Disponibilidad no disponible');
           if(requestedDate!==fechaSeleccionada)return;
+          void cargarPatrocinadoresReserva();
           const firma=JSON.stringify([requestedDate,data.club,data.reservas]);
           if(firma===ultimaDisponibilidadFirma&&disponibilidadFechaCargada===requestedDate)return;
           if(gestoReservaActivo)await new Promise(resolve=>terminarGestoReserva=resolve);
